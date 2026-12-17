@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- KOINO SIGN : copie quotidienne des sauvegardes du VPS dans iCloud Drive (copie-sauvegardes.sh).
+     À copier dans ~/Library/LaunchAgents puis : launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/fr.koino.copie-koino-sign.plist
+     Lancée à 9 h 30 (ou au réveil du Mac s'il dormait), plus à l'ouverture de session. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>fr.koino.copie-koino-sign</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/maxencemorin/claude/koino-sign/deploy/koino-sign/mac/copie-sauvegardes.sh</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>9</integer>
+		<key>Minute</key>
+		<integer>30</integer>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/Users/maxencemorin/Library/Logs/koino-copie-sauvegardes.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/maxencemorin/Library/Logs/koino-copie-sauvegardes.log</string>
+</dict>
+</plist>

@@ -31,4 +31,5 @@ printf "🗄️  Running database migrations...\n"
 npx prisma migrate deploy --schema ../../packages/prisma/schema.prisma
 
 printf "🌟 Starting Documenso server...\n"
-HOSTNAME=0.0.0.0 node build/server/main.js
+# KOINO SIGN : mode production par défaut (sans lui, React rend en build de développement, bien plus lent)
+NODE_ENV="${NODE_ENV:-production}" HOSTNAME=0.0.0.0 node build/server/main.js

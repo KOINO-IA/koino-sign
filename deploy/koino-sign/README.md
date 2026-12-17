@@ -72,9 +72,18 @@ par SignRequest jusqu'à leur signature.
 | Sauvegarder maintenant | `sudo /opt/koino-sign/sauvegarde.sh` |
 | Journaux | `cd /opt/koino-sign && sudo docker compose logs -f sign` |
 | Restaurer une sauvegarde | `gunzip -c sauvegardes/FICHIER.sql.gz \| sudo docker compose exec -T base psql -U koino_sign -d koino_sign` |
+| Mettre à jour le système (Ubuntu, Docker, noyau) puis redémarrer, la nuit | `sudo systemd-run --unit=koino-maj-systeme --on-calendar="AAAA-MM-JJ 02:00:00" /opt/koino-sign/mettre-a-jour-systeme.sh` |
 
 Copier régulièrement `/opt/koino-sign/sauvegardes` et `/opt/koino-sign/.env`
 hors du serveur : sans `.env`, les documents chiffrés ne se relisent plus.
+Les sauvegardes sont copiées chaque jour dans iCloud Drive par le Mac de Maxence
+(`mac/copie-sauvegardes.sh`, tâche launchd `fr.koino.copie-koino-sign`, 90 jours).
+
+Réglages qui comptent pour la vitesse (audit du 16/12/2026) : `NODE_ENV: production`
+pour le service `sign` (sans lui, React rend les pages avec sa version de
+développement), journaux Docker plafonnés, robots arrêtés par Caddy. Le VPS
+partage ses processeurs : si le « steal » (`sar -u`) dépasse quelques %, le site
+ralentit quel que soit le réglage.
 
 ## Licence
 

@@ -2,6 +2,15 @@
 {$DOMAINE} {
 	encode zstd gzip
 
+	# robots qui cherchent des failles (.env, WordPress, phpinfo, sauvegardes, clés) :
+	# Caddy répond 404 lui-même, sans faire générer une page d'erreur à l'application
+	@robots {
+		path *.php *.php~ *.php.* */.env* /.git* /.config/* /.aws/* /wp-* /wp/* /wordpress/* */wp-json/* */phpinfo* *.sql *.zip *.bak *.tfstate *credentials.json /service-account* /sa.json /web.config /settings.xml /_environment /_profiler/*
+	}
+	handle @robots {
+		respond 404
+	}
+
 	# le convertisseur (Gotenberg) pour l'outil Koïno : Word/HTML → PDF ;
 	# Gotenberg exige lui-même l'identifiant et le mot de passe (.env)
 	handle_path /convertisseur/* {

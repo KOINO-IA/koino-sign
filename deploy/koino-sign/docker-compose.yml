@@ -8,8 +8,17 @@
 # Les secrets vivent dans .env (créé par installer.sh, jamais dans le dépôt).
 name: koino-sign
 
+# journaux Docker plafonnés : 5 fichiers de 10 Mo par service, au lieu d'une croissance sans fin
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
 services:
   caddy:
+    <<: *journaux
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
@@ -26,6 +35,7 @@ services:
       - sign
 
   sign:
+    <<: *journaux
     image: ${IMAGE_KOINO_SIGN:-ghcr.io/maxencemrn/koino-sign:latest}
     restart: unless-stopped
     depends_on:
@@ -34,6 +44,9 @@ services:
       conversion:
         condition: service_started
     environment:
+      # indispensable : sans lui, React rend les pages avec sa version de développement
+      # (bien plus lente) et chaque ligne de journal passe par pino-pretty
+      NODE_ENV: production
       PORT: "3000"
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?}
       NEXT_PRIVATE_ENCRYPTION_KEY: ${NEXT_PRIVATE_ENCRYPTION_KEY:?}
@@ -67,6 +80,7 @@ services:
       DOCUMENSO_DISABLE_TELEMETRY: "true"
 
   base:
+    <<: *journaux
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -82,6 +96,7 @@ services:
       retries: 12
 
   conversion:
+    <<: *journaux
     image: gotenberg/gotenberg:8
     restart: unless-stopped
     command:
